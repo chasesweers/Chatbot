@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>AI Chat Widget — Demo</title>
+    <meta name="description" content="A polished, embeddable AI chat widget: floating launcher, streaming responses, light/dark themes." />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet" />
+    <style>
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+
+      /* ═══ Design tokens ═══
+         These custom-property NAMES intentionally mirror a host design
+         system so the widget can be dropped into another app and adopt that
+         app's palette automatically — porting becomes "delete this block".
+         The values here are a generic, self-contained dark/light theme. */
+      :root {
+        --font-sans: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+        --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      }
+
+      /* `.numeric` — tabular figures (token counts, timestamps). */
+      .numeric {
+        font-family: var(--font-mono);
+        font-feature-settings: 'tnum' 1, 'cv11' 1;
+        font-variant-numeric: tabular-nums;
+      }
+
+      /* Dark theme (default) — slate scale + indigo accent. */
+      :root, body {
+        --surface-bg: #0e1117;
+        --surface-bg-alt: #161b22;
+        --card-bg: #1b2130;
+        --border-color: #2b3240;
+        --border-color-subtle: #21272f;
+        --text-primary: #eef1f6;
+        --text-secondary: #a7b0bd;
+        --text-muted: #6e7681;
+        --text-on-accent: #f8fafc;
+
+        --color-accent: #6366f1;
+        --color-accent-bg: rgba(99, 102, 241, 0.14);
+
+        --color-status-success: #22c55e;
+        --color-status-warning: #eab308;
+        --color-status-error: #ef4444;
+        --color-status-offline: #6b7280;
+
+        --color-score-high-bg: rgba(34, 197, 94, 0.14);
+        --color-status-warning-bg: rgba(234, 179, 8, 0.14);
+        --color-status-error-bg: rgba(239, 68, 68, 0.14);
+        --color-status-error-faded: rgba(239, 68, 68, 0.30);
+        --color-badge-indigo: #818cf8;
+        --color-badge-indigo-bg: rgba(129, 140, 248, 0.18);
+
+        --scrim: rgba(0, 0, 0, 0.6);
+        --focus-ring: rgba(99, 102, 241, 0.55);
+        --shadow-color: rgba(0, 0, 0, 0.4);
+        --shadow-popover: 0 12px 32px rgba(0, 0, 0, 0.45);
+      }
+
+      /* Light theme — warm white + indigo accent. */
+      body.light {
+        --surface-bg: #f6f8fb;
+        --surface-bg-alt: #ffffff;
+        --card-bg: #ffffff;
+        --border-color: #d6dbe3;
+        --border-color-subtle: #e6e9ef;
+        --text-primary: #121722;
+        --text-secondary: #3d4658;
+        --text-muted: #6b7280;
+        --text-on-accent: #ffffff;
+
+        --color-accent: #4f46e5;
+        --color-accent-bg: rgba(79, 70, 229, 0.10);
+
+        --color-status-success: #16a34a;
+        --color-status-warning: #ca8a04;
+        --color-status-error: #dc2626;
+        --color-status-offline: #4b5563;
+
+        --color-score-high-bg: rgba(22, 163, 74, 0.12);
+        --color-status-warning-bg: rgba(202, 138, 4, 0.12);
+        --color-status-error-bg: rgba(220, 38, 38, 0.10);
+        --color-status-error-faded: rgba(220, 38, 38, 0.28);
+        --color-badge-indigo: #4f46e5;
+        --color-badge-indigo-bg: #eef2ff;
+
+        --scrim: rgba(0, 0, 0, 0.4);
+        --focus-ring: rgba(79, 70, 229, 0.55);
+        --shadow-color: rgba(15, 23, 42, 0.10);
+        --shadow-popover: 0 10px 28px rgba(15, 23, 42, 0.18);
+      }
+
+      body {
+        font-family: var(--font-sans);
+        background: var(--surface-bg);
+        color: var(--text-primary);
+        transition: background .2s, color .2s;
+        -webkit-font-smoothing: antialiased;
+      }
+
+      button { cursor: pointer; }
+      :focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
+
+      /* Decorative motion off / state-change motion shortened for users who
+         ask for reduced motion. */
+      @media (prefers-reduced-motion: reduce) {
+        *, *::before, *::after {
+          animation-duration: 1ms !important;
+          animation-iteration-count: 1 !important;
+          transition-duration: 1ms !important;
+          scroll-behavior: auto !important;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <script>
+      // Restore the user's theme before first paint to avoid a flash.
+      if (localStorage.getItem('chat-theme') === 'light') document.body.classList.add('light')
+    </script>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
